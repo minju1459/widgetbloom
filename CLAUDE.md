@@ -1,13 +1,13 @@
 # widgetbloom
 
-한 줄 적으면 AI가 9:16 배경화면을 만들고, 홈 화면 위젯과 기기 배경화면에 바로 적용되는 안드로이드 앱.
+사진을 고르거나 한 줄 적어 AI로 만든 이미지를 9:16 배경화면으로 만들고, 홈 화면 위젯과 기기 배경화면에 바로 적용하는 안드로이드 앱. 사진 고르기가 기본이다.
 민주(minju1459)의 사이드 프로젝트. 결정은 민주가 하고, AI는 초안·구현·검토를 맡는다.
 
 ## 폴더 지도
 
 - `android/` 멀티모듈 Gradle 프로젝트 (Kotlin, Compose, Glance, Hilt, Orbit MVI)
   - `app` 진입점, Hilt 그래프
-  - `feature/generate` 한 줄 입력 → 생성 → 적용 화면
+  - `feature/home` 메인 화면. 사진 고르기·AI 생성 → 미리보기 → 적용
   - `feature/widget` Glance 위젯
   - `core/domain` 순수 Kotlin. 모델, Repository 인터페이스, UseCase
   - `core/data` Repository 구현, DataStore

@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 rootProject.name = "widgetbloom"
 
 include(":app")
-include(":feature:generate")
+include(":feature:home")
 include(":feature:widget")
 include(":core:domain")
 include(":core:data")

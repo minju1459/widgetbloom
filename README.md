@@ -1,6 +1,6 @@
 # widgetbloom
 
-한 줄을 적으면 배경화면이 되는 안드로이드 위젯 앱입니다.
+사진을 고르거나 한 줄을 적으면 배경화면과 위젯이 되는 안드로이드 앱입니다.
 
 "비 오는 밤 네온 골목, 고양이 한 마리" 같은 문장을 입력하면 AI가 9:16 이미지를 만들고,
 홈 화면 위젯과 기기 배경화면에 같은 이미지가 함께 적용됩니다.
@@ -58,7 +58,7 @@ AI가 틀린 일과 그때 추가한 규칙은 [docs/log/](docs/log/)에 남기�
 ```
 android/
 ├── app                     진입점, Hilt 그래프
-├── feature/generate        한 줄 입력 → 생성 → 적용
+├── feature/home            사진·한 줄 → 미리보기 → 적용
 ├── feature/widget          Glance 위젯
 ├── core/domain             모델, UseCase (순수 Kotlin)
 ├── core/data               Repository 구현

@@ -3,5 +3,10 @@ plugins {
 }
 
 android {
-    namespace = "com.minju.widgetbloom.feature.generate"
+    namespace = "com.minju.widgetbloom.feature.home"
+}
+
+dependencies {
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
 }
