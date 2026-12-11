@@ -28,7 +28,7 @@ feature는 다른 feature와 core:data를 직접 참조하지 않는다. 자세�
 ## 명령
 
 ```
-cd android && ./gradlew testDebugUnitTest lintDebug spotlessCheck
+cd android && ./gradlew assembleDebug testDebugUnitTest lintDebug spotlessCheck
 cd android && ./gradlew :app:installDebug
 cd server && ./gradlew test spotlessCheck
 cd server && ./gradlew bootRun          # fake 프로필

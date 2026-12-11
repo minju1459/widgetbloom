@@ -12,3 +12,5 @@ paths:
 - 새 라이브러리는 `gradle/libs.versions.toml`에 먼저 추가하고, 공통 설정은 `build-logic` convention plugin에 둔다.
 - ViewModel 로직은 `orbit-test`로 단위 테스트를 쓴다.
 - Glance 위젯은 `.claude/skills/glance-widget/SKILL.md`를 먼저 읽는다.
+- 버전(라이브러리, AGP, compileSdk)을 바꾸면 `assembleDebug`까지 돌려 `checkDebugAarMetadata` 통과를 확인한다. 빌드를 못 돌린 버전 변경은 커밋하지 않는다.
+- AGP를 올리면 맥의 Android Studio가 그 AGP를 지원하는지 보고, Studio에서 Gradle sync까지 성공하는 걸 확인한다. 커맨드라인 빌드 통과만으로 끝내지 않는다.
