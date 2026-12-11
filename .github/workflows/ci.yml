@@ -65,11 +65,11 @@ jobs:
         run: ./gradlew :app:assembleDebug
       - name: Lint
         run: ./gradlew lintDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: android-reports
@@ -95,7 +95,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew spotlessCheck test
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: server-test-results
