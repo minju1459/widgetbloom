@@ -53,7 +53,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       # 빠르게 끝나는 검사부터
       - name: build-logic 검사
         run: ./gradlew :build-logic:convention:check
@@ -93,7 +93,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew spotlessCheck test
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
