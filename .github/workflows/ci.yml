@@ -96,3 +96,19 @@ jobs:
         with:
           name: server-test-results
           path: server/build/test-results/test/*.xml
+
+  notify:
+    needs: [android, server]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Slack 알림
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULT: ${{ contains(needs.*.result, 'failure') && '실패' || '통과' }}
+          TARGET: ${{ github.event.pull_request.html_url || github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          jq -n --arg t "[widgetbloom] CI $RESULT: $TARGET ($RUN_URL)" '{text: $t}' \
+            | curl -sS -m 10 -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"

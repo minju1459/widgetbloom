@@ -33,3 +33,10 @@ jobs:
           TAG=${GITHUB_REF_NAME}
           cp android/app/build/outputs/apk/debug/app-debug.apk widgetbloom-${TAG}.apk
           gh release create "$TAG" widgetbloom-${TAG}.apk --draft --generate-notes --title "$TAG"
+      - name: Slack 알림
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          [ -z "$SLACK_WEBHOOK_URL" ] && exit 0
+          jq -n --arg t "[widgetbloom] Release 초안 생성: ${GITHUB_REF_NAME} (${{ github.server_url }}/${{ github.repository }}/releases)" '{text: $t}' \
+            | curl -sS -m 10 -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
