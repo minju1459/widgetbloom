@@ -42,7 +42,7 @@ adb reverse tcp:8080 tcp:8080           # 실기기 → 노트북 서버
 1. 기획서 `docs/specs/NNN-*.md` (민주가 씀)
 2. `/plan-feature NNN` → `docs/plans/NNN-plan.md` (`status: draft`)
 3. 민주가 읽고 `status: approved`로 바꿈. 그 전에는 `android/`, `server/` 코드 수정이 훅에서 막힌다.
-4. `/build-feature NNN` → 테스트 먼저, 구현, reviewer·qa 에이전트
+4. `/build-feature NNN` → 테스트 먼저, 구현, 검증 루프(테스트·reviewer·qa). 실패하면 원인 단계(구현 또는 설계)로 되돌아감. 3회 넘으면 훅이 막고 민주에게 넘김. 기록은 `docs/plans/NNN-loop.md`
 5. 민주가 실기기에서 `docs/plans/NNN-qa.md` 확인
 6. 민주가 머지. push·머지는 AI가 하지 않는다.
 

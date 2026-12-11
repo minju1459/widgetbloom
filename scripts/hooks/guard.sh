@@ -30,6 +30,15 @@ case "$REL" in
       echo "막힘: status: approved 인 설계서가 없음. /plan-feature로 설계서를 쓰고 민주 승인을 받은 뒤 구현한다." >&2
       exit 2
     fi
+    # 검증 루프가 3회를 넘으면 민주 확인 전까지 멈춘다
+    for loop in "$ROOT"/docs/plans/*-loop.md; do
+      [[ -f "$loop" ]] || continue
+      ROUND=$(sed -n 's/^round: *\([0-9]*\).*/\1/p' "$loop" | head -1)
+      if [[ -n "$ROUND" && "$ROUND" -gt 3 ]] && ! grep -q '^result: pass' "$loop"; then
+        echo "막힘: $(basename "$loop") 검증 루프가 3회를 넘음. 원인 목록을 민주에게 보여주고 방향을 받은 뒤 round를 민주가 초기화한다." >&2
+        exit 2
+      fi
+    done
     ;;
 esac
 exit 0
