@@ -13,11 +13,18 @@ jobs:
       pull-requests: read
       issues: read
       id-token: write
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v6
+      # 토큰을 아직 안 넣었으면 실패 대신 건너뛴다
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "CLAUDE_CODE_OAUTH_TOKEN 없음, 리뷰 건너뜀"
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v6
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
+      - if: env.HAS_TOKEN == 'true'
+        uses: anthropics/claude-code-action@v1
         with:
           # 민주의 Claude 구독 토큰 (claude setup-token). API 비용 없음.
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
