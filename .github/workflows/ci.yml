@@ -17,6 +17,10 @@ jobs:
   # 바뀐 쪽만 돌려서 시간을 아낀다
   changes:
     runs-on: ubuntu-latest
+    # paths-filter가 PR의 바뀐 파일 목록을 API로 읽는다
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       android: ${{ steps.filter.outputs.android }}
       server: ${{ steps.filter.outputs.server }}
