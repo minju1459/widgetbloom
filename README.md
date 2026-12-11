@@ -24,6 +24,6 @@ adb reverse tcp:8080 tcp:8080
 
 ## 로컬 준비물
 
-- JDK 21
-- Android Studio, Android SDK
+- Android Studio 2026.2 이상 (AGP 9.5), Android SDK 37.2
+- JDK는 따로 안 깔아도 됨. 필요한 버전(21)을 Gradle이 받음 (foojay toolchain resolver)
 - `ktlint`, `jq` (`brew install ktlint jq`): Claude Code 훅이 사용

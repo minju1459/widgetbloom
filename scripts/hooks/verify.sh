@@ -22,7 +22,7 @@ run() {
 }
 
 if echo "$CHANGED" | grep -q '^android/'; then
-  run android testDebugUnitTest lintDebug spotlessCheck
+  run android assembleDebug testDebugUnitTest lintDebug spotlessCheck
 fi
 if echo "$CHANGED" | grep -q '^server/'; then
   run server test spotlessCheck

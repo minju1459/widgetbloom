@@ -20,8 +20,10 @@ junit = "4.13.2"
 spotless = "8.12.0"
 ktlint = "1.8.0"
 
-compileSdk = "36"
-targetSdk = "36"
+compileSdk = "37"
+# Compose 1.13은 37.1 이상을 요구함
+compileSdkMinor = "2"
+targetSdk = "37"
 minSdk = "26"
 
 [libraries]
@@ -40,6 +42,8 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "androidxHilt" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+# Hilt 2.61에 들어 있는 kotlin-metadata-jvm은 Kotlin 2.4 메타데이터까지만 읽는다
+kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
 orbit-core = { group = "org.orbit-mvi", name = "orbit-core", version.ref = "orbit" }
 orbit-viewmodel = { group = "org.orbit-mvi", name = "orbit-viewmodel", version.ref = "orbit" }
