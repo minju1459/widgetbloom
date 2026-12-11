@@ -1,0 +1,24 @@
+name: Docs check
+
+on:
+  pull_request:
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: 금지 표현 검사
+        run: scripts/check-docs.sh
+      - name: 코드가 바뀌었으면 로그도 있어야 함
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          if echo "$CHANGED" | grep -qE '^(android|server)/'; then
+            if ! echo "$CHANGED" | grep -q '^docs/log/'; then
+              echo "android/ 또는 server/가 바뀌었는데 docs/log/ 기록이 없음"
+              exit 1
+            fi
+          fi
+          echo "로그 검사 통과"
