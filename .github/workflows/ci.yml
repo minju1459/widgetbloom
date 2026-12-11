@@ -25,7 +25,7 @@ jobs:
       android: ${{ steps.filter.outputs.android }}
       server: ${{ steps.filter.outputs.server }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -46,7 +46,7 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: CI용 gradle.properties
         run: mkdir -p ~/.gradle && cp ../.github/ci-gradle.properties ~/.gradle/gradle.properties
       - uses: actions/setup-java@v5
@@ -86,7 +86,7 @@ jobs:
       run:
         working-directory: server
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: CI용 gradle.properties
         run: mkdir -p ~/.gradle && cp ../.github/ci-gradle.properties ~/.gradle/gradle.properties
       - uses: actions/setup-java@v5

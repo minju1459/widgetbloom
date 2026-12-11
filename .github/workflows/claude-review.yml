@@ -20,7 +20,7 @@ jobs:
       - if: env.HAS_TOKEN != 'true'
         run: echo "CLAUDE_CODE_OAUTH_TOKEN 없음, 리뷰 건너뜀"
       - if: env.HAS_TOKEN == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
       - if: env.HAS_TOKEN == 'true'
