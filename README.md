@@ -22,6 +22,12 @@ cd server && ./gradlew bootRun
 adb reverse tcp:8080 tcp:8080
 ```
 
+## 처음 clone한 뒤
+
+```
+git config core.hooksPath .githooks   # push 전 로컬 검사, main 직접 push 차단
+```
+
 ## 로컬 준비물
 
 - Android Studio 2026.2 이상 (AGP 9.5), Android SDK 37.2

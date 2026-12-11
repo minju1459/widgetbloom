@@ -46,6 +46,8 @@ adb reverse tcp:8080 tcp:8080           # 실기기 → 노트북 서버
 5. 민주가 실기기에서 `docs/plans/NNN-qa.md` 확인
 6. 민주가 머지. push·머지는 AI가 하지 않는다.
 
+main은 항상 초록으로 둔다. 작업은 `feat/NNN-이름` 브랜치 → PR. push 전에 `scripts/check-all.sh`(CI와 같은 검사)가 pre-push 훅으로 돈다. 처음 clone하면 `git config core.hooksPath .githooks` 한 번 실행.
+
 화면 구현은 `/figma-to-compose <figma-url>`.
 
 ## 문서
