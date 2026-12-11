@@ -1,0 +1,9 @@
+---
+paths:
+  - ".github/**"
+---
+
+# CI 규칙
+
+- PR을 쌓아서 올릴 때 workflow 수정은 main을 향하는 첫 PR에 넣는다. main 대상 PR은 그 PR 브랜치의 workflow로 돌기 때문에, 뒤 PR에만 넣으면 앞 PR CI가 예전 설정으로 실패한다.
+- 시크릿이 필요한 job은 시크릿이 없을 때 건너뛰게 만든다.
