@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: widgetbloom-server
+  profiles:
+    # fake: 이미지 생성 API를 부르지 않음 (기본값)
+    # real: Gemini API 호출, 비용 발생. 민주가 직접 켠다.
+    default: fake
+
+server:
+  port: 8080
