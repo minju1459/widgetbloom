@@ -16,9 +16,13 @@ class DailyQuota(private val clock: Clock, private val limit: Int) {
 
     private val usages = ConcurrentHashMap<String, Usage>()
 
+    @Volatile
+    private var sweptOn: LocalDate? = null
+
     /** 한 장을 쓸 수 있으면 세고 true. 한도를 넘으면 false. */
     fun tryAcquire(deviceId: String): Boolean {
         val today = LocalDate.now(clock)
+        sweepOldDays(today)
         var acquired = false
         usages.compute(deviceId) { _, old ->
             val current = old?.takeIf { it.date == today } ?: Usage(today, 0)
@@ -39,6 +43,15 @@ class DailyQuota(private val clock: Clock, private val limit: Int) {
             if (old.date == today && old.count > 0) old.copy(count = old.count - 1) else old
         }
     }
+
+    /** 날짜가 바뀌면 지난 날 기록을 지운다. 맵이 날마다 계속 커지지 않게 한다. */
+    private fun sweepOldDays(today: LocalDate) {
+        if (sweptOn == today) return
+        sweptOn = today
+        usages.entries.removeIf { it.value.date != today }
+    }
+
+    internal fun size(): Int = usages.size
 
     companion object {
         const val DEFAULT_LIMIT = 20

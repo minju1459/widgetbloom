@@ -31,16 +31,10 @@ class WallpaperService(private val generator: ImageGenerator, private val quota:
         val text = prompt?.trim().orEmpty()
         val device = deviceId?.trim().orEmpty()
         if (text.isEmpty()) throw InvalidRequestException("문장이 비어 있음")
-        if (text.length >
-            MAX_PROMPT_LENGTH
-        ) {
-            throw InvalidRequestException("문장은 ${MAX_PROMPT_LENGTH}자까지")
-        }
-        if (device.isEmpty() ||
-            device.length > MAX_DEVICE_ID_LENGTH
-        ) {
-            throw InvalidRequestException("기기 ID가 없음")
-        }
+        val tooLong = text.length > MAX_PROMPT_LENGTH
+        if (tooLong) throw InvalidRequestException("문장은 ${MAX_PROMPT_LENGTH}자까지")
+        // 앱은 설치할 때 만든 UUID를 보낸다. 다른 형식은 받지 않는다.
+        if (!UUID_PATTERN.matches(device)) throw InvalidRequestException("기기 ID 형식이 아님")
         if (!quota.tryAcquire(device)) throw DailyLimitExceededException()
         return try {
             generator.generate(text)
@@ -53,7 +47,8 @@ class WallpaperService(private val generator: ImageGenerator, private val quota:
 
     companion object {
         const val MAX_PROMPT_LENGTH = 60
-        const val MAX_DEVICE_ID_LENGTH = 64
+        private val UUID_PATTERN =
+            Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
     }
 }
 
@@ -66,12 +61,14 @@ class WallpaperController(private val service: WallpaperService) {
             .contentType(MediaType.IMAGE_PNG)
             .body(service.generate(request.prompt, request.deviceId))
 
-    @ExceptionHandler(InvalidRequestException::class, HttpMessageNotReadableException::class)
-    fun badRequest(e: Exception) = error(
-        HttpStatus.BAD_REQUEST,
-        "invalid_request",
-        e.message ?: "잘못된 요청"
-    )
+    @ExceptionHandler(InvalidRequestException::class)
+    fun badRequest(e: InvalidRequestException) =
+        error(HttpStatus.BAD_REQUEST, "invalid_request", e.message ?: BAD_REQUEST_MESSAGE)
+
+    // 파싱 오류 문구에는 내부 클래스 이름이 들어 있어서 고정 문구만 돌려준다
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun unreadable(e: HttpMessageNotReadableException) =
+        error(HttpStatus.BAD_REQUEST, "invalid_request", BAD_REQUEST_MESSAGE)
 
     @ExceptionHandler(DailyLimitExceededException::class)
     fun tooMany(e: DailyLimitExceededException) =
@@ -81,7 +78,16 @@ class WallpaperController(private val service: WallpaperService) {
     fun badGateway(e: GenerationFailedException) =
         error(HttpStatus.BAD_GATEWAY, "generation_failed", "이미지 생성 실패")
 
-    private fun error(status: HttpStatus, code: String, message: String) = ResponseEntity.status(
-        status
-    ).contentType(MediaType.APPLICATION_JSON).body(ErrorResponse(code, message))
+    private fun error(
+        status: HttpStatus,
+        code: String,
+        message: String
+    ): ResponseEntity<ErrorResponse> {
+        val body = ErrorResponse(code, message)
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(body)
+    }
+
+    private companion object {
+        const val BAD_REQUEST_MESSAGE = "잘못된 요청"
+    }
 }

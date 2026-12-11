@@ -3,6 +3,7 @@ package com.minju.widgetbloom.server.wallpaper
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
@@ -52,5 +53,14 @@ class DailyQuotaTest {
         repeat(20) { quota.tryAcquire("device-a") }
         quota.release("device-a")
         assertTrue(quota.tryAcquire("device-a"))
+    }
+
+    @Test
+    fun `날짜가 바뀌면 지난 날 기록을 지운다`() {
+        quota.tryAcquire("device-a")
+        quota.tryAcquire("device-b")
+        now = Instant.parse("2026-12-11T15:00:01Z")
+        quota.tryAcquire("device-c")
+        assertEquals(1, quota.size())
     }
 }

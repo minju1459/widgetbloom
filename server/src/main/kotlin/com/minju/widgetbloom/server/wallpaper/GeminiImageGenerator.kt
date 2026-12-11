@@ -16,13 +16,15 @@ import org.springframework.stereotype.Component
 @Component
 @Profile("real")
 class GeminiImageGenerator : ImageGenerator {
-    private val client: Client by lazy {
+    // 키가 없으면 서버가 뜰 때 바로 실패한다. 첫 요청까지 미루지 않는다.
+    private val client: Client = createClient()
+
+    private fun createClient(): Client {
         val key = System.getenv("GEMINI_API_KEY")
         check(!key.isNullOrBlank()) { "GEMINI_API_KEY 환경변수가 없음" }
         // 앱의 응답 제한(40초)보다 먼저 끝나야 앱이 502를 받을 수 있다
-        Client.builder().apiKey(
-            key
-        ).httpOptions(HttpOptions.builder().timeout(TIMEOUT_MILLIS).build()).build()
+        val options = HttpOptions.builder().timeout(TIMEOUT_MILLIS).build()
+        return Client.builder().apiKey(key).httpOptions(options).build()
     }
 
     override fun generate(prompt: String): ByteArray {
