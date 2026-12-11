@@ -1,0 +1,4 @@
+<resources>
+    <string name="bloom_widget_label">widgetbloom</string>
+    <string name="bloom_widget_description">마지막으로 만든 배경화면을 보여줘요</string>
+</resources>
