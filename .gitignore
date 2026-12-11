@@ -1,0 +1,20 @@
+# Gradle / IDE
+.gradle/
+build/
+.idea/
+*.iml
+.kotlin/
+local.properties
+captures/
+.cxx/
+
+# 비밀값
+.env
+*.keystore
+*.jks
+google-services.json
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+.DS_Store
