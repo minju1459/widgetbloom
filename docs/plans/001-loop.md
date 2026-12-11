@@ -21,3 +21,7 @@ result: pass   # running / pass
 - 위젯 갱신 `updateAll`은 feature끼리 참조하지 않게 app의 `MainActivity`에서 `HomeRoute(onApplied)`로 연결
 - "저장소 권한 없음"은 lint 대신 app 단위 테스트 `ManifestPermissionTest`가 병합된 Manifest를 읽어 확인
 - 간격 토큰 `Spacing`을 `core:designsystem`에 임시로 추가 (Figma 변수 전까지)
+
+## 보류한 것
+
+- 위젯 색·간격 토큰화(feature:widget → designsystem 의존), Robolectric 추가: 민주 결정 (12/11) 나중에. Figma 디자인이 나오면 다시 정한다.
