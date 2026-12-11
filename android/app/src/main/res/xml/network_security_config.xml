@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 개발 서버는 adb reverse로 localhost:8080에 붙어서 http만 허용한다. 배포 서버가 생기면 https로 바꾼다 -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

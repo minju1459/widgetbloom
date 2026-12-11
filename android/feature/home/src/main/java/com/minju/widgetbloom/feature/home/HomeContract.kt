@@ -1,12 +1,37 @@
 package com.minju.widgetbloom.feature.home
 
-/** [previewUri]는 사진 선택기가 준 content Uri. AI 생성 입력·로딩은 001 B에서 더한다. */
+import com.minju.widgetbloom.core.domain.GenerateImageUseCase
+import com.minju.widgetbloom.core.domain.ImageGenerationError
+
 data class HomeState(
-    val previewUri: String? = null,
+    val preview: PreviewImage? = null,
     val isApplying: Boolean = false,
-    val error: HomeError? = null
+    val error: HomeError? = null,
+    // 001 B: AI로 만들기
+    val isPromptOpen: Boolean = false,
+    val prompt: String = "",
+    val isGenerating: Boolean = false,
+    val generateError: ImageGenerationError? = null
 ) {
-    val canApply: Boolean get() = previewUri != null && !isApplying
+    val isBusy: Boolean get() = isApplying || isGenerating
+    val canApply: Boolean get() = preview != null && !isBusy
+    val canGenerate: Boolean get() = GenerateImageUseCase.isValidPrompt(prompt) && !isBusy
+    val isPromptTooLong: Boolean get() = prompt.trim().length >
+        GenerateImageUseCase.MAX_PROMPT_LENGTH
+}
+
+/** 미리보기에 띄운 이미지. 사진은 Uri, AI 생성은 서버가 준 PNG 바이트와 입력한 문장. */
+sealed interface PreviewImage {
+    data class Photo(val uri: String) : PreviewImage
+
+    class Generated(val bytes: ByteArray, val prompt: String) : PreviewImage {
+        override fun equals(other: Any?): Boolean =
+            other is Generated && prompt == other.prompt && bytes.contentEquals(other.bytes)
+
+        override fun hashCode(): Int = 31 * prompt.hashCode() + bytes.contentHashCode()
+
+        override fun toString(): String = "Generated(${bytes.size} bytes, prompt=$prompt)"
+    }
 }
 
 enum class HomeError { ApplyFailed }

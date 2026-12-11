@@ -6,4 +6,15 @@
     <string name="home_applied">배경화면을 바꿨어요</string>
     <string name="home_error_apply_failed">배경화면을 바꾸지 못했어요. 다시 시도해 주세요.</string>
     <string name="home_error_no_picker">사진을 고를 수 있는 앱이 없어요</string>
+    <string name="home_ai_open">AI로 만들기</string>
+    <string name="home_ai_generate">만들기</string>
+    <string name="home_ai_retry">다시 시도</string>
+    <string name="home_prompt_placeholder">예: 비 오는 밤 네온 골목, 고양이 한 마리</string>
+    <string name="home_prompt_counter">%1$d/%2$d</string>
+    <string name="home_generating">만드는 중이에요</string>
+    <string name="home_error_invalid_prompt">문장을 1~60자로 적어 주세요.</string>
+    <string name="home_error_daily_limit">오늘은 20장을 다 만들었어요. 내일 다시 만들 수 있어요.</string>
+    <string name="home_error_timeout">시간이 너무 오래 걸려서 멈췄어요. 다시 시도해 주세요.</string>
+    <string name="home_error_server">이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</string>
+    <string name="home_error_network">서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
 </resources>

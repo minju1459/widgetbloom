@@ -2,6 +2,9 @@ package com.minju.widgetbloom.feature.home
 
 import androidx.lifecycle.ViewModel
 import com.minju.widgetbloom.core.domain.ApplyWallpaperUseCase
+import com.minju.widgetbloom.core.domain.GenerateImageUseCase
+import com.minju.widgetbloom.core.domain.ImageGenerationError
+import com.minju.widgetbloom.core.domain.ImageGenerationException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost
@@ -10,8 +13,10 @@ import org.orbitmvi.orbit.viewmodel.container
 @HiltViewModel
 class HomeViewModel
 @Inject
-constructor(private val applyWallpaper: ApplyWallpaperUseCase) :
-    ViewModel(),
+constructor(
+    private val applyWallpaper: ApplyWallpaperUseCase,
+    private val generateImage: GenerateImageUseCase
+) : ViewModel(),
     ContainerHost<HomeState, HomeSideEffect> {
     override val container = container<HomeState, HomeSideEffect>(HomeState())
 
@@ -21,19 +26,56 @@ constructor(private val applyWallpaper: ApplyWallpaperUseCase) :
 
     fun onPhotoPicked(uri: String?) = intent {
         if (uri == null) return@intent
-        reduce { state.copy(previewUri = uri, error = null) }
+        reduce { state.copy(preview = PreviewImage.Photo(uri), error = null, generateError = null) }
+    }
+
+    fun onAiClick() = intent {
+        reduce { state.copy(isPromptOpen = true) }
+    }
+
+    fun onPromptChange(text: String) = intent {
+        reduce { state.copy(prompt = text) }
+    }
+
+    /** "만들기"와 "다시 시도"가 같이 쓴다. */
+    fun onGenerateClick() = intent {
+        // 두 번 눌러도 한 번만 만들도록 확인과 상태 변경을 reduce 안에서 한 번에 한다
+        var prompt: String? = null
+        reduce {
+            if (!state.canGenerate) return@reduce state
+            prompt = state.prompt.trim()
+            state.copy(isGenerating = true, generateError = null)
+        }
+        val text = prompt ?: return@intent
+        generateImage(text)
+            .onSuccess { bytes ->
+                reduce {
+                    state.copy(
+                        isGenerating = false,
+                        preview = PreviewImage.Generated(bytes, text),
+                        error = null
+                    )
+                }
+            }
+            .onFailure { e ->
+                val error = (e as? ImageGenerationException)?.error ?: ImageGenerationError.Server
+                reduce { state.copy(isGenerating = false, generateError = error) }
+            }
     }
 
     fun onApplyClick() = intent {
         // 빠르게 두 번 눌러도 한 번만 적용되도록 확인과 상태 변경을 reduce 안에서 한 번에 한다
-        var uri: String? = null
+        var target: PreviewImage? = null
         reduce {
             if (!state.canApply) return@reduce state
-            uri = state.previewUri
+            target = state.preview
             state.copy(isApplying = true, error = null)
         }
-        val target = uri ?: return@intent
-        applyWallpaper.fromPhoto(target)
+        val result = when (val preview = target ?: return@intent) {
+            is PreviewImage.Photo -> applyWallpaper.fromPhoto(preview.uri)
+            is PreviewImage.Generated -> applyWallpaper(preview.bytes, preview.prompt)
+        }
+        result
             .onSuccess {
                 reduce { state.copy(isApplying = false) }
                 postSideEffect(HomeSideEffect.Applied)

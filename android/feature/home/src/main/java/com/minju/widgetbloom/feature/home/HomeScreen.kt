@@ -10,15 +10,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,11 +33,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.minju.widgetbloom.core.designsystem.Spacing
 import com.minju.widgetbloom.core.designsystem.WidgetbloomTheme
+import com.minju.widgetbloom.core.domain.GenerateImageUseCase
+import com.minju.widgetbloom.core.domain.ImageGenerationError
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -75,57 +83,57 @@ fun HomeRoute(onApplied: () -> Unit, viewModel: HomeViewModel = hiltViewModel())
     HomeScreen(
         state = state,
         onPickPhotoClick = viewModel::onPickPhotoClick,
+        onAiClick = viewModel::onAiClick,
+        onPromptChange = viewModel::onPromptChange,
+        onGenerateClick = viewModel::onGenerateClick,
         onApplyClick = viewModel::onApplyClick
     )
 }
 
 @Composable
-internal fun HomeScreen(state: HomeState, onPickPhotoClick: () -> Unit, onApplyClick: () -> Unit) {
+internal fun HomeScreen(
+    state: HomeState,
+    onPickPhotoClick: () -> Unit,
+    onAiClick: () -> Unit,
+    onPromptChange: (String) -> Unit,
+    onGenerateClick: () -> Unit,
+    onApplyClick: () -> Unit
+) {
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
-        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+        modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.small),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .aspectRatio(9f / 16f, matchHeightConstraintsFirst = true)
-                .clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            if (state.previewUri != null) {
-                AsyncImage(
-                    model = state.previewUri,
-                    contentDescription = stringResource(R.string.home_preview_description),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.home_preview_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(Spacing.medium)
-                )
-            }
-            if (state.isApplying) CircularProgressIndicator()
-        }
+        PreviewBox(state = state, modifier = Modifier.weight(1f))
 
-        if (state.error != null) {
-            Text(
-                text = stringResource(R.string.home_error_apply_failed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+        if (state.error != null) ErrorText(stringResource(R.string.home_error_apply_failed))
+
+        if (state.isPromptOpen) {
+            PromptInput(
+                state = state,
+                onPromptChange = onPromptChange,
+                onGenerateClick = onGenerateClick
             )
         }
 
-        OutlinedButton(
-            onClick = onPickPhotoClick,
-            enabled = !state.isApplying,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.home_pick_photo))
+            OutlinedButton(
+                onClick = onPickPhotoClick,
+                enabled = !state.isBusy,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.home_pick_photo))
+            }
+            OutlinedButton(
+                onClick = onAiClick,
+                enabled = !state.isBusy && !state.isPromptOpen,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.home_ai_open))
+            }
         }
         Button(
             onClick = onApplyClick,
@@ -137,10 +145,121 @@ internal fun HomeScreen(state: HomeState, onPickPhotoClick: () -> Unit, onApplyC
     }
 }
 
+@Composable
+private fun PreviewBox(state: HomeState, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .aspectRatio(9f / 16f, matchHeightConstraintsFirst = true)
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        val model: Any? = when (val preview = state.preview) {
+            is PreviewImage.Photo -> preview.uri
+            is PreviewImage.Generated -> preview.bytes
+            null -> null
+        }
+        if (model != null) {
+            AsyncImage(
+                model = model,
+                contentDescription = stringResource(R.string.home_preview_description),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else if (!state.isGenerating) {
+            Text(
+                text = stringResource(R.string.home_preview_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(Spacing.medium)
+            )
+        }
+        if (state.isBusy) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator()
+                if (state.isGenerating) {
+                    Text(
+                        text = stringResource(R.string.home_generating),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = Spacing.small)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PromptInput(
+    state: HomeState,
+    onPromptChange: (String) -> Unit,
+    onGenerateClick: () -> Unit
+) {
+    OutlinedTextField(
+        value = state.prompt,
+        onValueChange = onPromptChange,
+        enabled = !state.isGenerating,
+        singleLine = true,
+        isError = state.isPromptTooLong,
+        placeholder = { Text(stringResource(R.string.home_prompt_placeholder)) },
+        supportingText = {
+            Text(
+                stringResource(
+                    R.string.home_prompt_counter,
+                    state.prompt.trim().length,
+                    GenerateImageUseCase.MAX_PROMPT_LENGTH
+                )
+            )
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { if (state.canGenerate) onGenerateClick() }),
+        modifier = Modifier.fillMaxWidth()
+    )
+    val error = state.generateError
+    if (error != null) ErrorText(stringResource(error.messageRes()))
+    Button(
+        onClick = onGenerateClick,
+        enabled = state.canGenerate,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            stringResource(
+                if (error !=
+                    null
+                ) {
+                    R.string.home_ai_retry
+                } else {
+                    R.string.home_ai_generate
+                }
+            )
+        )
+    }
+}
+
+@Composable
+private fun ErrorText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error
+    )
+}
+
+private fun ImageGenerationError.messageRes(): Int = when (this) {
+    ImageGenerationError.InvalidPrompt -> R.string.home_error_invalid_prompt
+    ImageGenerationError.DailyLimit -> R.string.home_error_daily_limit
+    ImageGenerationError.Timeout -> R.string.home_error_timeout
+    ImageGenerationError.Server -> R.string.home_error_server
+    ImageGenerationError.Network -> R.string.home_error_network
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenEmptyPreview() {
-    WidgetbloomTheme { HomeScreen(state = HomeState(), onPickPhotoClick = {}, onApplyClick = {}) }
+    WidgetbloomTheme {
+        HomeScreen(HomeState(), onPickPhotoClick = {
+        }, onAiClick = {}, onPromptChange = {}, onGenerateClick = {}, onApplyClick = {})
+    }
 }
 
 @Preview(showBackground = true)
@@ -148,8 +267,33 @@ private fun HomeScreenEmptyPreview() {
 private fun HomeScreenErrorPreview() {
     WidgetbloomTheme {
         HomeScreen(
-            state = HomeState(previewUri = "content://preview", error = HomeError.ApplyFailed),
+            state = HomeState(
+                preview = PreviewImage.Photo("content://preview"),
+                error = HomeError.ApplyFailed
+            ),
             onPickPhotoClick = {},
+            onAiClick = {},
+            onPromptChange = {},
+            onGenerateClick = {},
+            onApplyClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenGenerateErrorPreview() {
+    WidgetbloomTheme {
+        HomeScreen(
+            state = HomeState(
+                isPromptOpen = true,
+                prompt = "비 오는 밤 네온 골목, 고양이 한 마리",
+                generateError = ImageGenerationError.DailyLimit
+            ),
+            onPickPhotoClick = {},
+            onAiClick = {},
+            onPromptChange = {},
+            onGenerateClick = {},
             onApplyClick = {}
         )
     }
