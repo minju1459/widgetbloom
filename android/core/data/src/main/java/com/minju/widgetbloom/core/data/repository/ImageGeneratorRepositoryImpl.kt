@@ -2,6 +2,7 @@ package com.minju.widgetbloom.core.data.repository
 
 import com.minju.widgetbloom.core.data.datasource.DeviceDataSource
 import com.minju.widgetbloom.core.data.datasource.WallpaperGeneratorDataSource
+import com.minju.widgetbloom.core.data.util.extension.isPng
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
@@ -58,11 +59,6 @@ constructor(
     }
 
     private companion object {
-        val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-
-        fun ByteArray.isPng(): Boolean =
-            size >= PNG_MAGIC.size && PNG_MAGIC.indices.all { this[it] == PNG_MAGIC[it] }
-
         fun errorFor(code: Int): ImageGenerationError = when (code) {
             400 -> ImageGenerationError.InvalidPrompt
             429 -> ImageGenerationError.DailyLimit

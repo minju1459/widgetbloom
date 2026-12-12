@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
 import android.net.Uri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -14,12 +13,15 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.minju.widgetbloom.core.data.datasource.WallpaperLocalDataSource
+import com.minju.widgetbloom.core.data.util.centerCrop9by16
+import com.minju.widgetbloom.core.data.util.extension.exifDegrees
+import com.minju.widgetbloom.core.data.util.extension.readAtMost
+import com.minju.widgetbloom.core.data.util.extension.rotate
+import com.minju.widgetbloom.core.data.util.sampleSizeFor
 import com.minju.widgetbloom.core.domain.entity.Wallpaper
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
-import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -123,7 +125,7 @@ constructor(
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("이미지를 읽을 수 없음")
 
-        val degrees = exifDegrees(bytes)
+        val degrees = bytes.exifDegrees()
         val swapped = degrees == 90f || degrees == 270f
         val fullCrop = centerCrop9by16(
             if (swapped) bounds.outHeight else bounds.outWidth,
@@ -138,7 +140,7 @@ constructor(
             }
         ) ?: throw IOException("이미지를 읽을 수 없음")
 
-        val rotated = rotate(decoded, degrees)
+        val rotated = decoded.rotate(degrees)
         val crop = centerCrop9by16(rotated.width, rotated.height)
         val scale = minOf(1f, MAX_WIDTH.toFloat() / crop.width)
         val matrix = Matrix().apply { setScale(scale, scale) }
@@ -155,66 +157,11 @@ constructor(
         return result
     }
 
-    private fun exifDegrees(bytes: ByteArray): Float = runCatching {
-        when (
-            ExifInterface(
-                bytes.inputStream()
-            ).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0)
-        ) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> 0f
-        }
-    }.getOrDefault(0f)
-
-    private fun rotate(bitmap: Bitmap, degrees: Float): Bitmap {
-        if (degrees == 0f) return bitmap
-        val matrix = Matrix().apply { postRotate(degrees) }
-        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-            .also { if (it !== bitmap) bitmap.recycle() }
-    }
     private companion object {
         const val MAX_WIDTH = 1080
         const val MAX_PHOTO_BYTES = 50L * 1024 * 1024
         val KEY_PATH = stringPreferencesKey("wallpaper_path")
         val KEY_PROMPT = stringPreferencesKey("wallpaper_prompt")
         val KEY_APPLIED_AT = longPreferencesKey("wallpaper_applied_at")
-    }
-}
-
-/** 9:16으로 자른 폭이 [targetWidth] 아래로 내려가지 않는 가장 큰 2의 거듭제곱 inSampleSize. */
-internal fun sampleSizeFor(cropWidth: Int, targetWidth: Int): Int {
-    var sample = 1
-    while (cropWidth / (sample * 2) >= targetWidth) sample *= 2
-    return sample
-}
-
-/** 길이를 모르는 스트림도 [limit]를 넘으면 바로 멈춘다. */
-private fun InputStream.readAtMost(limit: Long): ByteArray {
-    val out = ByteArrayOutputStream()
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    var total = 0L
-    while (true) {
-        val read = read(buffer)
-        if (read < 0) break
-        total += read
-        if (total > limit) throw IOException("사진이 너무 큼: $limit bytes 초과")
-        out.write(buffer, 0, read)
-    }
-    return out.toByteArray()
-}
-
-internal data class CropRect(val x: Int, val y: Int, val width: Int, val height: Int)
-
-/** 가운데 기준으로 9:16 영역을 구한다. 남는 쪽(가로 또는 세로)을 양쪽에서 똑같이 자른다. */
-internal fun centerCrop9by16(width: Int, height: Int): CropRect {
-    require(width > 0 && height > 0) { "이미지 크기가 0: ${width}x$height" }
-    return if (width.toLong() * 16 > height.toLong() * 9) {
-        val cropWidth = (height.toLong() * 9 / 16).toInt()
-        CropRect(x = (width - cropWidth) / 2, y = 0, width = cropWidth, height = height)
-    } else {
-        val cropHeight = (width.toLong() * 16 / 9).toInt()
-        CropRect(x = 0, y = (height - cropHeight) / 2, width = width, height = cropHeight)
     }
 }

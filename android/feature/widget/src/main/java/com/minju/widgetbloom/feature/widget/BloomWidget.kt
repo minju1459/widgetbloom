@@ -32,6 +32,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
+import com.minju.widgetbloom.feature.widget.util.extension.decodeScaledBitmap
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -58,7 +59,7 @@ class BloomWidget : GlanceAppWidget() {
             .map { wallpaper ->
                 WidgetData(
                     bitmap = wallpaper?.let {
-                        decodeScaled(File(it.filePath))
+                        File(it.filePath).decodeScaledBitmap(BloomWidget.MAX_BITMAP_SIDE)
                     },
                     prompt = wallpaper?.prompt
                 )
@@ -147,38 +148,5 @@ internal fun BloomWidgetContent(
                 )
             }
         }
-    }
-}
-
-private fun decodeScaled(file: File): Bitmap? {
-    if (!file.exists()) return null
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(file.path, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-    val longSide = maxOf(bounds.outWidth, bounds.outHeight)
-    // 2의 거듭제곱으로 MAX 이상까지만 줄여 읽고, 나머지는 정확히 MAX에 맞춘다
-    var sample = 1
-    while (longSide / (sample * 2) >= BloomWidget.MAX_BITMAP_SIDE) sample *= 2
-    return try {
-        val decoded =
-            BitmapFactory.decodeFile(
-                file.path,
-                BitmapFactory.Options().apply {
-                    inSampleSize =
-                        sample
-                }
-            )
-                ?: return null
-        val scale = BloomWidget.MAX_BITMAP_SIDE.toFloat() / maxOf(decoded.width, decoded.height)
-        if (scale >= 1f) return decoded
-        Bitmap.createScaledBitmap(
-            decoded,
-            (decoded.width * scale).toInt(),
-            (decoded.height * scale).toInt(),
-            true
-        )
-            .also { if (it !== decoded) decoded.recycle() }
-    } catch (e: OutOfMemoryError) {
-        null
     }
 }

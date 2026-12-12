@@ -41,6 +41,7 @@ import com.minju.widgetbloom.core.designsystem.Spacing
 import com.minju.widgetbloom.core.designsystem.WidgetbloomTheme
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
+import com.minju.widgetbloom.feature.home.util.extension.messageRes
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -234,14 +235,6 @@ private fun ErrorText(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error
     )
-}
-
-private fun ImageGenerationError.messageRes(): Int = when (this) {
-    ImageGenerationError.InvalidPrompt -> R.string.home_error_invalid_prompt
-    ImageGenerationError.DailyLimit -> R.string.home_error_daily_limit
-    ImageGenerationError.Timeout -> R.string.home_error_timeout
-    ImageGenerationError.Server -> R.string.home_error_server
-    ImageGenerationError.Network -> R.string.home_error_network
 }
 
 @Preview(showBackground = true)
