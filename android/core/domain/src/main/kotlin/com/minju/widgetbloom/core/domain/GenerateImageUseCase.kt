@@ -9,11 +9,11 @@ class GenerateImageUseCase
 constructor(private val repository: ImageGeneratorRepository) {
     suspend operator fun invoke(prompt: String): Result<ByteArray> {
         val text = prompt.trim()
-        if (!isValidPrompt(
-                text
+        val invalid = !isValidPrompt(text)
+        if (invalid) {
+            return Result.failure(
+                ImageGenerationException(ImageGenerationError.InvalidPrompt)
             )
-        ) {
-            return Result.failure(ImageGenerationException(ImageGenerationError.InvalidPrompt))
         }
         return try {
             Result.success(repository.generate(text))

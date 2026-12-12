@@ -55,12 +55,12 @@ class ImageGeneratorRepositoryImplTest {
     @Test
     fun `200이면 PNG 바이트를 돌려주고 문장과 기기 ID를 보낸다`() = runTest {
         server.enqueue(
-            MockResponse().setResponseCode(200).setBody(Buffer().write(byteArrayOf(9, 8, 7)))
+            MockResponse().setResponseCode(200).setBody(Buffer().write(PNG))
         )
 
         val bytes = repository.generate("비 오는 밤")
 
-        assertArrayEquals(byteArrayOf(9, 8, 7), bytes)
+        assertArrayEquals(PNG, bytes)
         val request = server.takeRequest()
         assertEquals("/api/v1/wallpapers", request.path)
         val body = request.body.readUtf8()
@@ -72,7 +72,7 @@ class ImageGeneratorRepositoryImplTest {
     fun `기기 ID는 한 번 만들면 계속 같은 값을 쓴다`() = runTest {
         repeat(2) {
             server.enqueue(
-                MockResponse().setResponseCode(200).setBody(Buffer().write(byteArrayOf(1)))
+                MockResponse().setResponseCode(200).setBody(Buffer().write(PNG))
             )
         }
 
@@ -83,6 +83,15 @@ class ImageGeneratorRepositoryImplTest {
         val first = id.find(server.takeRequest().body.readUtf8())!!.groupValues[1]
         val second = id.find(server.takeRequest().body.readUtf8())!!.groupValues[1]
         assertEquals(first, second)
+    }
+
+    @Test
+    fun `200이어도 PNG가 아니면 Server`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("<html>oops</html>"))
+
+        val error = runCatching { repository.generate("고양이") }.exceptionOrNull()
+
+        assertEquals(ImageGenerationError.Server, (error as ImageGenerationException).error)
     }
 
     @Test
@@ -120,3 +129,5 @@ class ImageGeneratorRepositoryImplTest {
         }
     }
 }
+
+private val PNG = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3)

@@ -36,14 +36,20 @@ constructor(
             response.errorBody()?.close()
             throw ImageGenerationException(errorFor(response.code()))
         }
-        return try {
+        val bytes = try {
             response.body()?.use { it.bytes() }
-                ?: throw ImageGenerationException(ImageGenerationError.Server)
         } catch (e: InterruptedIOException) {
             throw ImageGenerationException(ImageGenerationError.Timeout, e)
         } catch (e: IOException) {
             throw ImageGenerationException(ImageGenerationError.Network, e)
         }
+        // 200인데 PNG가 아니면 미리보기가 조용히 비므로 여기서 서버 오류로 돌린다
+        if (bytes == null ||
+            !bytes.isPng()
+        ) {
+            throw ImageGenerationException(ImageGenerationError.Server)
+        }
+        return bytes
     }
 
     /** 처음 쓸 때 UUID를 만들어 DataStore에 두고, 이후에는 같은 값을 쓴다. 서버가 기기당 하루 한도를 센다. */
@@ -59,6 +65,11 @@ constructor(
     }
 
     private companion object {
+        val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+
+        fun ByteArray.isPng(): Boolean =
+            size >= PNG_MAGIC.size && PNG_MAGIC.indices.all { this[it] == PNG_MAGIC[it] }
+
         val KEY_DEVICE_ID = stringPreferencesKey("device_id")
 
         fun errorFor(code: Int): ImageGenerationError = when (code) {

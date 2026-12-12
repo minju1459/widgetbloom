@@ -15,7 +15,18 @@ data class HomeState(
 ) {
     val isBusy: Boolean get() = isApplying || isGenerating
     val canApply: Boolean get() = preview != null && !isBusy
-    val canGenerate: Boolean get() = GenerateImageUseCase.isValidPrompt(prompt) && !isBusy
+
+    // 하루 한도를 다 쓰면 오늘은 다시 눌러도 같은 결과라 막는다
+    val canGenerate: Boolean
+        get() = GenerateImageUseCase.isValidPrompt(prompt) && !isBusy &&
+            generateError != ImageGenerationError.DailyLimit
+
+    // 같은 문장으로 다시 눌러서 나아질 수 있는 오류만 "다시 시도"로 보여 준다
+    val isRetryable: Boolean
+        get() = generateError == ImageGenerationError.Timeout ||
+            generateError == ImageGenerationError.Server ||
+            generateError == ImageGenerationError.Network
+
     val isPromptTooLong: Boolean get() = prompt.trim().length >
         GenerateImageUseCase.MAX_PROMPT_LENGTH
 }

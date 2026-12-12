@@ -222,17 +222,8 @@ private fun PromptInput(
         enabled = state.canGenerate,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            stringResource(
-                if (error !=
-                    null
-                ) {
-                    R.string.home_ai_retry
-                } else {
-                    R.string.home_ai_generate
-                }
-            )
-        )
+        val label = if (state.isRetryable) R.string.home_ai_retry else R.string.home_ai_generate
+        Text(stringResource(label))
     }
 }
 

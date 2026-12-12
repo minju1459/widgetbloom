@@ -165,6 +165,35 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `하루 한도를 넘으면 만들기가 눌리지 않는다`() {
+        val state =
+            HomeState(
+                isPromptOpen = true,
+                prompt = "고양이",
+                generateError = ImageGenerationError.DailyLimit
+            )
+        assertFalse(state.canGenerate)
+        assertFalse(state.isRetryable)
+    }
+
+    @Test
+    fun `다시 눌러서 나아질 수 있는 에러만 다시 시도로 보인다`() {
+        val retryable =
+            listOf(
+                ImageGenerationError.Timeout,
+                ImageGenerationError.Server,
+                ImageGenerationError.Network
+            )
+        ImageGenerationError.entries.forEach { error ->
+            assertEquals(
+                error.name,
+                error in retryable,
+                HomeState(generateError = error).isRetryable
+            )
+        }
+    }
+
+    @Test
     fun `만들기에 성공하면 미리보기에 생성 이미지와 문장이 들어간다`() = runTest {
         generator.result = Result.success(byteArrayOf(7, 7))
         viewModel().test(this) {
