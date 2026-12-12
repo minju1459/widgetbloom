@@ -21,27 +21,27 @@ gradlePlugin {
     plugins {
         register("androidApplication") {
             id = "widgetbloom.android.application"
-            implementationClass = "AndroidApplicationConventionPlugin"
+            implementationClass = "plugins.AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
             id = "widgetbloom.android.library"
-            implementationClass = "AndroidLibraryConventionPlugin"
+            implementationClass = "plugins.AndroidLibraryConventionPlugin"
         }
         register("androidCompose") {
             id = "widgetbloom.android.compose"
-            implementationClass = "AndroidComposeConventionPlugin"
+            implementationClass = "plugins.AndroidComposeConventionPlugin"
         }
         register("androidHilt") {
             id = "widgetbloom.android.hilt"
-            implementationClass = "AndroidHiltConventionPlugin"
+            implementationClass = "plugins.AndroidHiltConventionPlugin"
         }
         register("androidFeature") {
             id = "widgetbloom.android.feature"
-            implementationClass = "AndroidFeatureConventionPlugin"
+            implementationClass = "plugins.AndroidFeatureConventionPlugin"
         }
         register("jvmLibrary") {
             id = "widgetbloom.jvm.library"
-            implementationClass = "JvmLibraryConventionPlugin"
+            implementationClass = "plugins.JvmLibraryConventionPlugin"
         }
     }
 }

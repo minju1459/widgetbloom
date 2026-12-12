@@ -1,3 +1,7 @@
+package plugins
+
+import ext.library
+import ext.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
@@ -5,6 +9,8 @@ import org.gradle.kotlin.dsl.dependencies
 /**
  * :feature:* 모듈 공통 설정.
  * feature는 core:domain과 core:ui만 바라보고, 다른 feature나 core:data를 직접 참조하지 않는다.
+ *
+ * plugin id : [widgetbloom.android.feature]
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

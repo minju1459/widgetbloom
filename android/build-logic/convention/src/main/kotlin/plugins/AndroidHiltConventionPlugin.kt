@@ -1,7 +1,12 @@
+package plugins
+
+import ext.library
+import ext.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
+/** plugin id : [widgetbloom.android.hilt] */
 class AndroidHiltConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
