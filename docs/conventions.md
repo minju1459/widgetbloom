@@ -10,7 +10,7 @@
 | core:data | `datasource/`(인터페이스), `datasource/remote/`, `datasource/local/`(Impl), `repository/`(Impl), `util/`, `util/extension/`, `di/` |
 | core:network | `service/`(Retrofit), `model/request/`, `model/response/`, `di/` |
 | core:ui | `theme/`, `component/`, `extension/` |
-| feature:* | `contract/`, `viewmodel/`, `screen/`, `component/`, `model/`, `util/extension/` |
+| feature:* | `contract/`, `viewmodel/`, `screen/`, `component/`, `model/`, `util/extension/`. 위젯은 루트에 `XxxWidget`·`XxxReceiver`, Hilt EntryPoint는 `di/` |
 
 파일 하나에 클래스 하나, 파일 이름은 클래스 이름과 같다.
 

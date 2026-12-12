@@ -20,3 +20,4 @@ paths:
 - 데이터 흐름은 Service → DataSource → RepositoryImpl. Repository는 `Result<T>`를 돌려주고 예외를 밖으로 던지지 않는다.
 - DTO는 `Request/Response{동사}{이름}Dto`, `@Serializable` + 필드마다 `@SerialName`.
 - 확장함수는 `{타입}Ext.kt`에 모은다. 클래스 파일 하단에 private 헬퍼를 늘어놓지 않는다.
+- 파일을 쪼갤 때 import를 통째로 복사하지 않는다. ktlint(android_studio 스타일)는 안 쓰는 import를 잡지 않으니, 옮긴 뒤 IDE "Optimize Imports"나 컴파일 경고로 확인한다.
