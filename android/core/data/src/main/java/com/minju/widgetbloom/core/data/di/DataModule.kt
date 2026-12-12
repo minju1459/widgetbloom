@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.minju.widgetbloom.core.data.ImageGeneratorRepositoryImpl
 import com.minju.widgetbloom.core.data.WallpaperRepositoryImpl
+import com.minju.widgetbloom.core.domain.ImageGeneratorRepository
 import com.minju.widgetbloom.core.domain.WallpaperRepository
 import dagger.Binds
 import dagger.Module
@@ -20,6 +22,11 @@ import javax.inject.Singleton
 internal abstract class DataModule {
     @Binds
     abstract fun bindWallpaperRepository(impl: WallpaperRepositoryImpl): WallpaperRepository
+
+    @Binds
+    abstract fun bindImageGeneratorRepository(
+        impl: ImageGeneratorRepositoryImpl
+    ): ImageGeneratorRepository
 
     companion object {
         @Provides

@@ -8,3 +8,8 @@ spring:
 
 server:
   port: 8080
+
+widgetbloom:
+  quota:
+    # 모든 기기를 합친 하루 생성 수. 기기당 20장은 코드에 고정
+    global-daily-limit: 40
