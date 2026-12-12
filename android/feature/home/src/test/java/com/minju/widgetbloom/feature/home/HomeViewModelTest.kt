@@ -288,6 +288,24 @@ class HomeViewModelTest {
             }
         }
     }
+
+    @Test
+    fun `하루 한도에 막힌 뒤 문장을 고치면 다시 만들 수 있다`() = runTest {
+        generator.result = Result.failure(ImageGenerationException(ImageGenerationError.DailyLimit))
+        viewModel().test(this) {
+            expectInitialState()
+            containerHost.onPromptChange("고양이")
+            expectState { copy(prompt = "고양이") }
+            containerHost.onGenerateClick()
+            expectState { copy(isGenerating = true) }
+            expectState {
+                copy(isGenerating = false, generateError = ImageGenerationError.DailyLimit)
+            }
+            containerHost.onPromptChange("검은 고양이")
+            expectState { copy(prompt = "검은 고양이", generateError = null) }
+            assertTrue(containerHost.container.stateFlow.value.canGenerate)
+        }
+    }
 }
 
 private class FakeWallpaperRepository : WallpaperRepository {

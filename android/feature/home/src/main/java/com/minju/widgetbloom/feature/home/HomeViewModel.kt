@@ -34,7 +34,8 @@ constructor(
     }
 
     fun onPromptChange(text: String) = intent {
-        reduce { state.copy(prompt = text) }
+        // 문장을 고치면 이전 생성 에러는 지운다. 하루 한도로 막힌 만들기도 다시 눌러 볼 수 있다
+        reduce { state.copy(prompt = text, generateError = null) }
     }
 
     /** "만들기"와 "다시 시도"가 같이 쓴다. */
