@@ -53,6 +53,7 @@ main은 항상 초록으로 둔다. 작업은 `feat/NNN-이름` 브랜치 → PR
 ## 문서
 
 - `docs/architecture.md` 모듈 구조, 데이터 흐름, API
+- `docs/conventions.md` 안드로이드 폴더·이름·DI·화면 컨벤션
 - `docs/writing.md` 문서·커밋 문체 규칙 (금지 표현 포함)
 - `docs/specs/` 기획서, `docs/plans/` 설계·리뷰·QA
 - `docs/log/YYYY-MM-DD.md` 날짜별 기록. "내가 판단·검증한 것" 칸은 민주만 쓴다.
