@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
-import com.minju.widgetbloom.core.network.GenerateWallpaperRequest
-import com.minju.widgetbloom.core.network.WallpaperApi
+import com.minju.widgetbloom.core.network.model.request.RequestGenerateWallpaperDto
+import com.minju.widgetbloom.core.network.service.WallpaperService
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.UUID
@@ -20,12 +20,14 @@ import kotlinx.coroutines.flow.first
 internal class ImageGeneratorRepositoryImpl
 @Inject
 constructor(
-    private val api: WallpaperApi,
+    private val wallpaperService: WallpaperService,
     private val dataStore: DataStore<Preferences>
 ) : ImageGeneratorRepository {
     override suspend fun generate(prompt: String): ByteArray {
         val response = try {
-            api.generate(GenerateWallpaperRequest(prompt = prompt, deviceId = deviceId()))
+            wallpaperService.generateWallpaper(
+                RequestGenerateWallpaperDto(prompt = prompt, deviceId = deviceId())
+            )
         } catch (e: InterruptedIOException) {
             // OkHttp 시간 초과는 SocketTimeoutException(InterruptedIOException의 하위)
             throw ImageGenerationException(ImageGenerationError.Timeout, e)
