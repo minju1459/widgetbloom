@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
+/** 사진 읽기, 9:16 저장, 기기 배경화면 설정을 맡는다. */
 @Singleton
 internal class WallpaperLocalDataSourceImpl
 @Inject
