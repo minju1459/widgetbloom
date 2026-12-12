@@ -15,4 +15,17 @@ if HITS=$(grep -nE "$WORDS" "${FILES[@]}"); then
   echo "$HITS"
   exit 1
 fi
+# 예전 프로젝트 이름은 저장소 어디에도, 커밋 메시지에도 쓰지 않는다 (docs/writing.md)
+# 이 파일에 단어가 그대로 남지 않게 글자를 나눠서 만든다
+NAME="$(printf 'Y%sLLO' E)|$(printf '\354\230\220')로"
+if HITS=$(git grep -n -i -E "$NAME" -- . ':!scripts/check-docs.sh'); then
+  echo "쓰면 안 되는 프로젝트 이름 발견:"
+  echo "$HITS"
+  exit 1
+fi
+if git rev-parse -q --verify origin/main >/dev/null &&
+  git log --format=%B origin/main..HEAD | grep -q -i -E "$NAME"; then
+  echo "커밋 메시지에 쓰면 안 되는 프로젝트 이름이 있음"
+  exit 1
+fi
 echo "문체 검사 통과"
