@@ -14,3 +14,5 @@ paths:
 - Glance 위젯은 `.claude/skills/glance-widget/SKILL.md`를 먼저 읽는다.
 - 버전(라이브러리, AGP, compileSdk)을 바꾸면 `assembleDebug`까지 돌려 `checkDebugAarMetadata` 통과를 확인한다. 빌드를 못 돌린 버전 변경은 커밋하지 않는다.
 - AGP를 올리면 맥의 Android Studio가 그 AGP를 지원하는지 보고, Studio에서 Gradle sync까지 성공하는 걸 확인한다. 커맨드라인 빌드 통과만으로 끝내지 않는다.
+- KSP 증분 처리는 꺼 두었다(`android/gradle.properties`). "Number of loaded files in snapshots differs"가 다시 나면 그 모듈을 `clean`하고, 로그에 남긴다.
+- 맥에서 셸로 코드를 고칠 때 `sed -E`의 `\b`는 동작하지 않는다. 단어 경계가 필요하면 `perl -pi -e`를 쓴다. `timeout` 명령도 없다.
