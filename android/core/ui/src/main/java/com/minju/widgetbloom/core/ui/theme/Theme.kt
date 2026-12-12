@@ -1,4 +1,4 @@
-package com.minju.widgetbloom.core.designsystem
+package com.minju.widgetbloom.core.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

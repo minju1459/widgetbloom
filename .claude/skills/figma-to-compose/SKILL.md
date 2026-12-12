@@ -26,13 +26,13 @@ description: 민주가 Figma 링크를 주며 화면이나 위젯을 코드로 �
 
 - `get_design_context`로 레이어 구조, Auto Layout, 텍스트, 컴포넌트를 읽는다.
 - `get_screenshot`으로 프레임 이미지를 받아 `docs/plans/NNN-figma/<프레임명>.png`에 저장한다.
-- Figma 변수(색·글꼴·간격)가 `core:designsystem`에 없으면 먼저 거기 토큰으로 추가하고, 추가 목록을 민주에게 보여준다.
+- Figma 변수(색·글꼴·간격)가 `core:ui`에 없으면 먼저 거기 토큰으로 추가하고, 추가 목록을 민주에게 보여준다.
 
 ## 3. 변환
 
 규칙 표는 `references/mapping.md`. 핵심만:
 
-- 색, 글꼴, 간격, 모서리: `core:designsystem` 토큰만. `Color(0xFF...)`, 숫자 `sp` 하드코딩 금지. 토큰이 없으면 `// TODO 토큰 없음: #RRGGBB`.
+- 색, 글꼴, 간격, 모서리: `core:ui` 토큰만. `Color(0xFF...)`, 숫자 `sp` 하드코딩 금지. 토큰이 없으면 `// TODO 토큰 없음: #RRGGBB`.
 - 텍스트: 모듈 `strings.xml`에 `<화면명>_<용도>`로 추가하고 `stringResource`.
 - 반복 아이템은 `LazyColumn`/`LazyRow`, 데이터 연결은 State 필드로.
 - State 필드는 설계서에 있는 것만 만든다. Figma만 보고 필드를 지어내지 않는다.

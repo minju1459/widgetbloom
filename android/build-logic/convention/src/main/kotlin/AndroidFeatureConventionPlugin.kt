@@ -4,7 +4,7 @@ import org.gradle.kotlin.dsl.dependencies
 
 /**
  * :feature:* 모듈 공통 설정.
- * feature는 core:domain과 core:designsystem만 바라보고, 다른 feature나 core:data를 직접 참조하지 않는다.
+ * feature는 core:domain과 core:ui만 바라보고, 다른 feature나 core:data를 직접 참조하지 않는다.
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -15,7 +15,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
 
             dependencies {
                 add("implementation", project(":core:domain"))
-                add("implementation", project(":core:designsystem"))
+                add("implementation", project(":core:ui"))
                 add("implementation", libs.library("orbit-viewmodel"))
                 add("implementation", libs.library("orbit-compose"))
                 add("implementation", libs.library("androidx-hilt-navigation-compose"))

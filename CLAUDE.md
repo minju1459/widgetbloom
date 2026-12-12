@@ -12,7 +12,7 @@
   - `core/domain` 순수 Kotlin. 모델, Repository 인터페이스, UseCase
   - `core/data` Repository 구현, DataStore
   - `core/network` Retrofit, API 정의
-  - `core/designsystem` 테마와 디자인 토큰
+  - `core/ui` 테마와 디자인 토큰
   - `build-logic/convention` 공통 Gradle 설정 (convention plugin)
   - 버전은 전부 `gradle/libs.versions.toml`
 - `server/` Spring Boot. 이미지 생성 API 중계. 프로필 `fake`(기본) / `real`

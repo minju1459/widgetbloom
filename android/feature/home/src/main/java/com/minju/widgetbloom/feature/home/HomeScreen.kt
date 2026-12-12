@@ -37,10 +37,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.minju.widgetbloom.core.designsystem.Spacing
-import com.minju.widgetbloom.core.designsystem.WidgetbloomTheme
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
+import com.minju.widgetbloom.core.ui.theme.Spacing
+import com.minju.widgetbloom.core.ui.theme.WidgetbloomTheme
 import com.minju.widgetbloom.feature.home.util.extension.messageRes
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect

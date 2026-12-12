@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.lifecycleScope
-import com.minju.widgetbloom.core.designsystem.WidgetbloomTheme
+import com.minju.widgetbloom.core.ui.theme.WidgetbloomTheme
 import com.minju.widgetbloom.feature.home.HomeRoute
 import com.minju.widgetbloom.feature.widget.BloomWidget
 import dagger.hilt.android.AndroidEntryPoint

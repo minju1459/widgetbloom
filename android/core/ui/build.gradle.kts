@@ -4,5 +4,5 @@ plugins {
 }
 
 android {
-    namespace = "com.minju.widgetbloom.core.designsystem"
+    namespace = "com.minju.widgetbloom.core.ui"
 }
