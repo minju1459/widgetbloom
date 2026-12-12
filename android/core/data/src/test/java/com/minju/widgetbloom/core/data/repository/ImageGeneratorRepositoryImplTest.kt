@@ -1,6 +1,8 @@
 package com.minju.widgetbloom.core.data.repository
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.minju.widgetbloom.core.data.datasource.local.DeviceDataSourceImpl
+import com.minju.widgetbloom.core.data.datasource.remote.WallpaperGeneratorDataSourceImpl
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.network.di.RetrofitModule
@@ -21,7 +23,6 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 
@@ -41,10 +42,12 @@ class ImageGeneratorRepositoryImplTest {
         }
         repository =
             ImageGeneratorRepositoryImpl(
-                ServiceModule.provideWallpaperService(
-                    RetrofitModule.createRetrofit(server.url("/").toString(), client)
+                WallpaperGeneratorDataSourceImpl(
+                    ServiceModule.provideWallpaperService(
+                        RetrofitModule.createRetrofit(server.url("/").toString(), client)
+                    )
                 ),
-                dataStore
+                DeviceDataSourceImpl(dataStore)
             )
     }
 
@@ -61,7 +64,7 @@ class ImageGeneratorRepositoryImplTest {
             MockResponse().setResponseCode(200).setBody(Buffer().write(PNG))
         )
 
-        val bytes = repository.generate("비 오는 밤")
+        val bytes = repository.generate("비 오는 밤").getOrThrow()
 
         assertArrayEquals(PNG, bytes)
         val request = server.takeRequest()
@@ -92,7 +95,7 @@ class ImageGeneratorRepositoryImplTest {
     fun `200이어도 PNG가 아니면 Server`() = runTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("<html>oops</html>"))
 
-        val error = runCatching { repository.generate("고양이") }.exceptionOrNull()
+        val error = repository.generate("고양이").exceptionOrNull()
 
         assertEquals(ImageGenerationError.Server, (error as ImageGenerationException).error)
     }
@@ -109,27 +112,23 @@ class ImageGeneratorRepositoryImplTest {
     @Test
     fun `응답이 늦으면 Timeout`() = runTest {
         server.enqueue(MockResponse().setResponseCode(200).setHeadersDelay(3, TimeUnit.SECONDS))
-        assertThrowsGeneration(ImageGenerationError.Timeout)
+        assertGenerationError(ImageGenerationError.Timeout)
     }
 
     @Test
     fun `서버에 연결하지 못하면 Network`() = runTest {
         server.shutdown()
-        assertThrowsGeneration(ImageGenerationError.Network)
+        assertGenerationError(ImageGenerationError.Network)
     }
 
     private suspend fun assertError(code: Int, expected: ImageGenerationError) {
         server.enqueue(MockResponse().setResponseCode(code).setBody("{\"code\":\"x\"}"))
-        assertThrowsGeneration(expected)
+        assertGenerationError(expected)
     }
 
-    private suspend fun assertThrowsGeneration(expected: ImageGenerationError) {
-        try {
-            repository.generate("고양이")
-            fail("예외가 나야 함")
-        } catch (e: ImageGenerationException) {
-            assertEquals(expected, e.error)
-        }
+    private suspend fun assertGenerationError(expected: ImageGenerationError) {
+        val error = repository.generate("고양이").exceptionOrNull()
+        assertEquals(expected, (error as ImageGenerationException).error)
     }
 }
 

@@ -4,7 +4,6 @@ import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
 import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
 /** 한 줄 → 이미지 바이트. 실패는 [ImageGenerationException]으로 담아 돌려준다. */
 class GenerateImageUseCase
@@ -18,15 +17,16 @@ constructor(private val repository: ImageGeneratorRepository) {
                 ImageGenerationException(ImageGenerationError.InvalidPrompt)
             )
         }
-        return try {
-            Result.success(repository.generate(text))
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: ImageGenerationException) {
-            Result.failure(e)
-        } catch (e: Exception) {
-            Result.failure(ImageGenerationException(ImageGenerationError.Server, e))
-        }
+        // 모르는 실패도 화면에서 문구를 고를 수 있게 서버 오류로 묶는다
+        return repository.generate(text).fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { e ->
+                Result.failure(
+                    e as? ImageGenerationException
+                        ?: ImageGenerationException(ImageGenerationError.Server, e)
+                )
+            }
+        )
     }
 
     companion object {

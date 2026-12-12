@@ -314,20 +314,20 @@ private class FakeWallpaperRepository : WallpaperRepository {
     var applyCount = 0
     val savedPrompts = mutableListOf<String?>()
 
-    override suspend fun readPhoto(uri: String): ByteArray = byteArrayOf(0)
+    override suspend fun readPhoto(uri: String): Result<ByteArray> = Result.success(byteArrayOf(0))
 
-    override suspend fun save(bytes: ByteArray, prompt: String?): Wallpaper {
+    override suspend fun save(bytes: ByteArray, prompt: String?): Result<Wallpaper> {
         savedPrompts += prompt
-        return Wallpaper(filePath = "/latest.png", prompt = prompt)
+        return Result.success(Wallpaper(filePath = "/latest.png", prompt = prompt))
     }
 
     override fun latest(): Flow<Wallpaper?> = flowOf(null)
 
-    override suspend fun apply(wallpaper: Wallpaper): Wallpaper {
+    override suspend fun apply(wallpaper: Wallpaper): Result<Wallpaper> {
         applyCount++
         applyGate?.await()
-        if (failOnApply) error("적용 실패")
-        return wallpaper
+        if (failOnApply) return Result.failure(IllegalStateException("적용 실패"))
+        return Result.success(wallpaper)
     }
 }
 
@@ -335,8 +335,8 @@ private class FakeImageGeneratorRepository : ImageGeneratorRepository {
     var result: Result<ByteArray> = Result.success(byteArrayOf(0))
     val prompts = mutableListOf<String>()
 
-    override suspend fun generate(prompt: String): ByteArray {
+    override suspend fun generate(prompt: String): Result<ByteArray> {
         prompts += prompt
-        return result.getOrThrow()
+        return result
     }
 }

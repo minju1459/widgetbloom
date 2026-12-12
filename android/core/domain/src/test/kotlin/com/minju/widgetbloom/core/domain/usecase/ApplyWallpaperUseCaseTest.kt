@@ -59,25 +59,24 @@ private class FakeWallpaperRepository : WallpaperRepository {
     var failOnSave = false
     private val latest = MutableStateFlow<Wallpaper?>(null)
 
-    override suspend fun readPhoto(uri: String): ByteArray {
+    override suspend fun readPhoto(uri: String): Result<ByteArray> {
         calls += "read:$uri"
-        if (failOnRead) error("읽기 실패")
-        return byteArrayOf(0)
+        if (failOnRead) return Result.failure(IllegalStateException("읽기 실패"))
+        return Result.success(byteArrayOf(0))
     }
 
-    override suspend fun save(bytes: ByteArray, prompt: String?): Wallpaper {
+    override suspend fun save(bytes: ByteArray, prompt: String?): Result<Wallpaper> {
         calls += "save:$prompt"
-        if (failOnSave) error("저장 실패")
-        return Wallpaper(filePath = "/files/wallpaper/latest.png", prompt = prompt).also {
-            latest.value =
-                it
-        }
+        if (failOnSave) return Result.failure(IllegalStateException("저장 실패"))
+        val saved = Wallpaper(filePath = "/files/wallpaper/latest.png", prompt = prompt)
+        latest.value = saved
+        return Result.success(saved)
     }
 
     override fun latest(): Flow<Wallpaper?> = latest
 
-    override suspend fun apply(wallpaper: Wallpaper): Wallpaper {
+    override suspend fun apply(wallpaper: Wallpaper): Result<Wallpaper> {
         calls += "apply"
-        return wallpaper
+        return Result.success(wallpaper)
     }
 }

@@ -1,4 +1,4 @@
-package com.minju.widgetbloom.core.data.repository
+package com.minju.widgetbloom.core.data.datasource.local
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -1,0 +1,15 @@
+package com.minju.widgetbloom.core.data.datasource.remote
+
+import com.minju.widgetbloom.core.data.datasource.WallpaperGeneratorDataSource
+import com.minju.widgetbloom.core.network.model.request.RequestGenerateWallpaperDto
+import com.minju.widgetbloom.core.network.service.WallpaperService
+import javax.inject.Inject
+
+internal class WallpaperGeneratorDataSourceImpl
+@Inject
+constructor(
+    private val wallpaperService: WallpaperService
+) : WallpaperGeneratorDataSource {
+    override suspend fun generateWallpaper(request: RequestGenerateWallpaperDto) =
+        wallpaperService.generateWallpaper(request)
+}
