@@ -25,3 +25,30 @@ result: pass   # running / pass
 ## 보류한 것
 
 - 위젯 색·간격 토큰화(feature:widget → designsystem 의존), Robolectric 추가: 민주 결정 (12/11) 나중에. Figma 디자인이 나오면 다시 정한다.
+
+# 001 B 검증 루프
+
+| 회차 | 실패한 곳 | 원인 | 되돌아간 단계 | 조치 |
+| --- | --- | --- | --- | --- |
+| 1 | 컴파일: `HomeScreen.kt`에서 `Preview.Photo`를 못 찾음 | 미리보기 상태 타입 이름 `Preview`가 Compose `@Preview` import와 겹침 | 구현 | `PreviewImage`로 이름 바꿈 |
+| 1 | 빌드: `:feature:widget:kspDebugKotlin` 실패 (2번) | A에서 넣은 `ksp.incremental.intermodule=false`로도 KSP 스냅샷 오류가 다시 남 | 구현 | `clean`으로 넘겼다가 세 번째에 `ksp.incremental=false`로 증분 처리를 끔 |
+| 1 | reviewer: 고침 4건 | 기록 없음, 한도 맵이 계속 커지고 기기 ID를 바꾸면 한도 우회, 설계서에 없는 google-genai 의존성, 파싱 오류 문구가 응답에 그대로 나감 | 구현 | 기기 ID는 UUID 형식만 받음, 날짜가 바뀌면 지난 기록 지움, 파싱 오류는 고정 문구. 의존성과 서버 전체 하루 상한은 민주 결정으로 넘김 (아래 "보류한 것") |
+| 1 | reviewer: 고치면 좋음 9건 중 5건 반영 | | 구현 | 502 컨트롤러 테스트, real 키 확인을 서버 시작 때로, 어색한 줄바꿈, 200인데 PNG가 아니면 서버 오류, 다시 시도는 시간 초과·서버·네트워크 오류에서만 보이고 하루 한도면 만들기 막음 |
+| 2 | 통과 (reviewer 새 고침 없음) | | | 고치면 좋음 1건 반영: 하루 한도로 막힌 뒤 문장을 고치면 다시 만들 수 있게. 테스트 추가 |
+
+## 설계서와 다르게 한 것
+
+- `WallpaperService`를 `WallpaperController.kt` 안에 둠 (같은 기능, 파일 하나)
+- 앱에 `network_security_config.xml` 추가. 평문 http는 localhost만 허용 (`adb reverse`용). 배포 서버가 생기면 지운다
+- `core:network`가 retrofit·okhttp를 `api`로 노출. `core:data`가 응답 코드와 클라이언트 설정을 써야 해서
+- `HomeState.preview`를 `PreviewImage`(Photo / Generated)로 묶음. 사진과 생성 이미지가 같은 미리보기·적용 흐름을 씀
+- 에러 종류에 `Timeout`, `Network` 추가 (400·429·502 말고 앱 쪽 시간 초과와 연결 실패). 서버의 모델 시간 초과는 502로 오므로 앱에서는 `Server`로 보임
+- `ImageGenerationError`는 `ImageGeneratorRepository.kt`에 둠
+- 서버 기기 ID는 UUID 형식만 받음 (설계서는 형식을 정하지 않음)
+- 서버에 `com.google.genai:google-genai:2.9.0` 추가 (real 프로필 `GeminiImageGenerator`용). 설계서엔 "새 라이브러리 없음"으로 되어 있음
+
+## 보류한 것 (B)
+
+- google-genai 의존성을 설계서에 넣을지: 민주 결정 필요. real 전용인데 fake·테스트 클래스패스에도 들어감
+- 서버 전체 하루 상한: 기기 ID를 계속 새로 만들면 기기당 20장 한도를 넘길 수 있음. 지금은 서버가 노트북 localhost에서만 떠서 위험이 작음. 민주 결정 필요
+- `messageRes()` 문구 매핑 테스트, `Generated.equals`의 바이트 비교, 이모지 길이(UTF-16) 안내, `WallpaperApi`를 감싸서 `implementation`으로 되돌리기: 나중에
