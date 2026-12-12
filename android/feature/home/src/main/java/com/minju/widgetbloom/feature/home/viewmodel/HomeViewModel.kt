@@ -1,10 +1,14 @@
-package com.minju.widgetbloom.feature.home
+package com.minju.widgetbloom.feature.home.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.domain.usecase.ApplyWallpaperUseCase
 import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
+import com.minju.widgetbloom.feature.home.contract.HomeSideEffect
+import com.minju.widgetbloom.feature.home.contract.HomeState
+import com.minju.widgetbloom.feature.home.model.HomeError
+import com.minju.widgetbloom.feature.home.model.PreviewImage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost

@@ -32,6 +32,9 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
+import com.minju.widgetbloom.feature.widget.component.BloomWidgetContent
+import com.minju.widgetbloom.feature.widget.di.BloomWidgetEntryPoint
+import com.minju.widgetbloom.feature.widget.model.WidgetData
 import com.minju.widgetbloom.feature.widget.util.extension.decodeScaledBitmap
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -91,62 +94,5 @@ class BloomWidget : GlanceAppWidget() {
 
         /** RemoteViews 비트맵 크기 제한 때문에 긴 변을 이 값 이하로 줄여서 넘긴다. */
         internal const val MAX_BITMAP_SIDE = 720
-    }
-}
-
-private class WidgetData(val bitmap: Bitmap?, val prompt: String?)
-
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-internal interface BloomWidgetEntryPoint {
-    fun wallpaperRepository(): WallpaperRepository
-}
-
-@Composable
-internal fun BloomWidgetContent(
-    bitmap: Bitmap?,
-    prompt: String?,
-    emptyText: String,
-    imageDescription: String,
-    isLoading: Boolean = false,
-    modifier: GlanceModifier = GlanceModifier
-) {
-    Box(
-        modifier = modifier.fillMaxSize().cornerRadius(
-            16.dp
-        ).background(GlanceTheme.colors.surfaceVariant),
-        contentAlignment = Alignment.BottomStart
-    ) {
-        if (bitmap != null) {
-            Image(
-                provider = ImageProvider(bitmap),
-                contentDescription = prompt ?: imageDescription,
-                contentScale = ContentScale.Crop,
-                modifier = GlanceModifier.fillMaxSize()
-            )
-            if (prompt != null) {
-                Text(
-                    text = prompt,
-                    maxLines = 2,
-                    style = TextStyle(
-                        color = ColorProvider(Color.White)
-                    ),
-                    // 밝은 사진에서도 글자가 보이게 반투명 배경을 깐다
-                    modifier = GlanceModifier.fillMaxWidth().background(
-                        Color(0x66000000)
-                    ).padding(8.dp)
-                )
-            }
-        } else if (!isLoading) {
-            Box(
-                modifier = GlanceModifier.fillMaxSize().padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = emptyText,
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant)
-                )
-            }
-        }
     }
 }

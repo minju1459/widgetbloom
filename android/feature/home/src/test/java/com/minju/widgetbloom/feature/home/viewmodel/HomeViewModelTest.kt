@@ -1,4 +1,4 @@
-package com.minju.widgetbloom.feature.home
+package com.minju.widgetbloom.feature.home.viewmodel
 
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
@@ -7,6 +7,10 @@ import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
 import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
 import com.minju.widgetbloom.core.domain.usecase.ApplyWallpaperUseCase
 import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
+import com.minju.widgetbloom.feature.home.contract.HomeSideEffect
+import com.minju.widgetbloom.feature.home.contract.HomeState
+import com.minju.widgetbloom.feature.home.model.HomeError
+import com.minju.widgetbloom.feature.home.model.PreviewImage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

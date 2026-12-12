@@ -7,7 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.lifecycleScope
 import com.minju.widgetbloom.core.ui.theme.WidgetbloomTheme
-import com.minju.widgetbloom.feature.home.HomeRoute
+import com.minju.widgetbloom.feature.home.screen.HomeRoute
 import com.minju.widgetbloom.feature.widget.BloomWidget
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.NonCancellable

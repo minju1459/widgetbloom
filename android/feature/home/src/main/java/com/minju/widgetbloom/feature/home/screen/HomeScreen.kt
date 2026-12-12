@@ -1,4 +1,4 @@
-package com.minju.widgetbloom.feature.home
+package com.minju.widgetbloom.feature.home.screen
 
 import android.content.ActivityNotFoundException
 import android.widget.Toast
@@ -41,7 +41,16 @@ import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
 import com.minju.widgetbloom.core.ui.theme.Spacing
 import com.minju.widgetbloom.core.ui.theme.WidgetbloomTheme
+import com.minju.widgetbloom.feature.home.R
+import com.minju.widgetbloom.feature.home.component.ErrorText
+import com.minju.widgetbloom.feature.home.component.PreviewBox
+import com.minju.widgetbloom.feature.home.component.PromptInput
+import com.minju.widgetbloom.feature.home.contract.HomeSideEffect
+import com.minju.widgetbloom.feature.home.contract.HomeState
+import com.minju.widgetbloom.feature.home.model.HomeError
+import com.minju.widgetbloom.feature.home.model.PreviewImage
 import com.minju.widgetbloom.feature.home.util.extension.messageRes
+import com.minju.widgetbloom.feature.home.viewmodel.HomeViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -144,97 +153,6 @@ internal fun HomeScreen(
             Text(stringResource(R.string.home_apply))
         }
     }
-}
-
-@Composable
-private fun PreviewBox(state: HomeState, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .aspectRatio(9f / 16f, matchHeightConstraintsFirst = true)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center
-    ) {
-        val model: Any? = when (val preview = state.preview) {
-            is PreviewImage.Photo -> preview.uri
-            is PreviewImage.Generated -> preview.bytes
-            null -> null
-        }
-        if (model != null) {
-            AsyncImage(
-                model = model,
-                contentDescription = stringResource(R.string.home_preview_description),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else if (!state.isGenerating) {
-            Text(
-                text = stringResource(R.string.home_preview_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(Spacing.medium)
-            )
-        }
-        if (state.isBusy) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator()
-                if (state.isGenerating) {
-                    Text(
-                        text = stringResource(R.string.home_generating),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = Spacing.small)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PromptInput(
-    state: HomeState,
-    onPromptChange: (String) -> Unit,
-    onGenerateClick: () -> Unit
-) {
-    OutlinedTextField(
-        value = state.prompt,
-        onValueChange = onPromptChange,
-        enabled = !state.isGenerating,
-        singleLine = true,
-        isError = state.isPromptTooLong,
-        placeholder = { Text(stringResource(R.string.home_prompt_placeholder)) },
-        supportingText = {
-            Text(
-                stringResource(
-                    R.string.home_prompt_counter,
-                    state.prompt.trim().length,
-                    GenerateImageUseCase.MAX_PROMPT_LENGTH
-                )
-            )
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { if (state.canGenerate) onGenerateClick() }),
-        modifier = Modifier.fillMaxWidth()
-    )
-    val error = state.generateError
-    if (error != null) ErrorText(stringResource(error.messageRes()))
-    Button(
-        onClick = onGenerateClick,
-        enabled = state.canGenerate,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        val label = if (state.isRetryable) R.string.home_ai_retry else R.string.home_ai_generate
-        Text(stringResource(label))
-    }
-}
-
-@Composable
-private fun ErrorText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error
-    )
 }
 
 @Preview(showBackground = true)
