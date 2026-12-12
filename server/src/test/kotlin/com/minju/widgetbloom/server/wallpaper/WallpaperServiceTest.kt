@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test
 private const val DEVICE = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
 
 class WallpaperServiceTest {
-    private val quota = DailyQuota(Clock.system(ZoneId.of("Asia/Seoul")), limit = 20)
+    private val quota =
+        DailyQuota(Clock.system(ZoneId.of("Asia/Seoul")), limit = 20, globalLimit = 40)
 
     @Test
     fun `생성기가 실패하면 GenerationFailed이고 한도를 쓰지 않는다`() {

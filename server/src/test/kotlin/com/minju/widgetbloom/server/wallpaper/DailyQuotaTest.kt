@@ -18,7 +18,7 @@ class DailyQuotaTest {
 
         override fun instant(): Instant = now
     }
-    private val quota = DailyQuota(clock, limit = 20)
+    private val quota = DailyQuota(clock, limit = 20, globalLimit = 40)
 
     @Test
     fun `기기당 하루 20장까지 허용한다`() {
@@ -62,5 +62,25 @@ class DailyQuotaTest {
         now = Instant.parse("2026-12-11T15:00:01Z")
         quota.tryAcquire("device-c")
         assertEquals(1, quota.size())
+    }
+
+    @Test
+    fun `서로 다른 기기여도 전체 41번째는 막는다`() {
+        repeat(40) { assertTrue(quota.tryAcquire("device-$it")) }
+        assertFalse(quota.tryAcquire("device-40"))
+    }
+
+    @Test
+    fun `전체 한도도 날짜가 바뀌면 다시 허용한다`() {
+        repeat(40) { quota.tryAcquire("device-$it") }
+        now = Instant.parse("2026-12-11T15:00:01Z")
+        assertTrue(quota.tryAcquire("device-40"))
+    }
+
+    @Test
+    fun `되돌리면 전체 한도에서도 한 장이 돌아온다`() {
+        repeat(40) { quota.tryAcquire("device-$it") }
+        quota.release("device-0")
+        assertTrue(quota.tryAcquire("device-40"))
     }
 }
