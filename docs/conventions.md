@@ -1,6 +1,6 @@
 # 안드로이드 컨벤션
 
-민주의 예전 프로젝트(YELLO) 구조를 기준으로 하고, widgetbloom의 멀티모듈에 맞게 줄였다. 민주 결정 (12/12): YELLO 기준, UseCase는 유지.
+민주가 쓰던 컨벤션을 기준으로 하고, widgetbloom의 멀티모듈에 맞게 줄였다. 민주 결정 (12/12): 민주가 쓰던 컨벤션 기준, UseCase는 유지.
 
 ## 모듈 안 폴더
 
@@ -41,7 +41,7 @@
 - 여러 모듈이 쓰면 `core:ui/extension/`, 한 모듈 안에서만 쓰면 그 모듈의 `util/extension/`. 확장이 아닌 계산 함수는 `util/`
 - 함수 이름은 동사로 시작하는 lowerCamel (`toast`, `decodeScaled`, `readAtMost`)
 
-## 화면 (YELLO의 Orbit MVI)
+## 화면 (Orbit MVI)
 
 - `contract/XxxContract.kt`: `@Immutable data class XxxState`(기본값 있는 필드), `sealed interface XxxSideEffect`
 - `viewmodel/XxxViewModel.kt`: `@HiltViewModel`, `ContainerHost<XxxState, XxxSideEffect>`, `container(XxxState())`. 사용자 행동마다 `fun onXxx() = intent { reduce {} / postSideEffect() }`
