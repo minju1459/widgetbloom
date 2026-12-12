@@ -49,6 +49,6 @@ result: pass   # running / pass
 
 ## 보류한 것 (B)
 
-- google-genai 의존성을 설계서에 넣을지: 민주 결정 필요. real 전용인데 fake·테스트 클래스패스에도 들어감
-- 서버 전체 하루 상한: 기기 ID를 계속 새로 만들면 기기당 20장 한도를 넘길 수 있음. 지금은 서버가 노트북 localhost에서만 떠서 위험이 작음. 민주 결정 필요
+- google-genai 의존성: 민주 결정 (12/12) 유지. 설계서에 추가함
+- 서버 전체 하루 상한: 민주 결정 (12/12) 지금 넣음. 모든 기기 합쳐 40장, 넘으면 429
 - `messageRes()` 문구 매핑 테스트, `Generated.equals`의 바이트 비교, 이모지 길이(UTF-16) 안내, `WallpaperApi`를 감싸서 `implementation`으로 되돌리기: 나중에

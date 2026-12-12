@@ -68,3 +68,8 @@ B
 - 배경화면 적용 코드는 새 모듈 없이 `core:data`에 둔다.
 - 위젯은 2x2 기본, 4x2까지 늘릴 수 있게 한다.
 - B의 `deviceId`는 설치할 때 UUID를 만들어 DataStore에 저장한다.
+
+## 민주가 정한 것 (12/12)
+
+- 서버에 `com.google.genai:google-genai:2.9.0`을 추가한다. real 프로필 이미지 생성기용.
+- 서버 전체 하루 상한은 40장이다 (`widgetbloom.quota.global-daily-limit`). 기기당 20장은 그대로.
