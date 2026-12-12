@@ -5,10 +5,10 @@
 ```
 app ──> feature:home ──────┐
    └──> feature:widget ────┼──> core:domain <── core:data ──> core:network
-   └──> core:data          └──> core:designsystem
+   └──> core:data          └──> core:ui
 ```
 
-- feature는 `core:domain`, `core:designsystem`만 본다. 구현체는 `app`의 Hilt 그래프가 연결한다.
+- feature는 `core:domain`, `core:ui`만 본다. 구현체는 `app`의 Hilt 그래프가 연결한다.
 - `core:domain`은 안드로이드 의존성이 없다 (JVM 모듈).
 - 화면 상태는 Orbit `ContainerHost`. 화면마다 `XxxContract.kt`(State, SideEffect), `XxxViewModel.kt`, `XxxScreen.kt`.
 

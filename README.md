@@ -63,7 +63,7 @@ android/
 ├── core/domain             모델, UseCase (순수 Kotlin)
 ├── core/data               Repository 구현
 ├── core/network            API
-├── core/designsystem       테마, 디자인 토큰
+├── core/ui       테마, 디자인 토큰
 └── build-logic             공통 Gradle 설정
 server/                     이미지 생성 API 중계 (키는 서버에만)
 docs/                       기획서, 설계서, 작업 기록
