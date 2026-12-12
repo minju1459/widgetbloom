@@ -1,6 +1,6 @@
-package com.minju.widgetbloom.core.domain
+package com.minju.widgetbloom.core.domain.repository
 
-import com.minju.widgetbloom.core.domain.model.Wallpaper
+import com.minju.widgetbloom.core.domain.entity.Wallpaper
 import kotlinx.coroutines.flow.Flow
 
 interface WallpaperRepository {

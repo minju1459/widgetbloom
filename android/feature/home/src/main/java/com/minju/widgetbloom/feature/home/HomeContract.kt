@@ -1,7 +1,7 @@
 package com.minju.widgetbloom.feature.home
 
-import com.minju.widgetbloom.core.domain.GenerateImageUseCase
-import com.minju.widgetbloom.core.domain.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
 
 data class HomeState(
     val preview: PreviewImage? = null,

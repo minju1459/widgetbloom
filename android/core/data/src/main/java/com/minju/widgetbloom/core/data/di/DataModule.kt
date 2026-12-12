@@ -5,10 +5,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
-import com.minju.widgetbloom.core.data.ImageGeneratorRepositoryImpl
-import com.minju.widgetbloom.core.data.WallpaperRepositoryImpl
-import com.minju.widgetbloom.core.domain.ImageGeneratorRepository
-import com.minju.widgetbloom.core.domain.WallpaperRepository
+import com.minju.widgetbloom.core.data.repository.ImageGeneratorRepositoryImpl
+import com.minju.widgetbloom.core.data.repository.WallpaperRepositoryImpl
+import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
+import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

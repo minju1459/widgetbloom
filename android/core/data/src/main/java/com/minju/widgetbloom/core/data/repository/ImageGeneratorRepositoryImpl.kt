@@ -1,12 +1,12 @@
-package com.minju.widgetbloom.core.data
+package com.minju.widgetbloom.core.data.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.minju.widgetbloom.core.domain.ImageGenerationError
-import com.minju.widgetbloom.core.domain.ImageGenerationException
-import com.minju.widgetbloom.core.domain.ImageGeneratorRepository
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
+import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
 import com.minju.widgetbloom.core.network.GenerateWallpaperRequest
 import com.minju.widgetbloom.core.network.WallpaperApi
 import java.io.IOException

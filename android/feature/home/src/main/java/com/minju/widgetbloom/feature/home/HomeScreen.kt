@@ -39,8 +39,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.minju.widgetbloom.core.designsystem.Spacing
 import com.minju.widgetbloom.core.designsystem.WidgetbloomTheme
-import com.minju.widgetbloom.core.domain.GenerateImageUseCase
-import com.minju.widgetbloom.core.domain.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 

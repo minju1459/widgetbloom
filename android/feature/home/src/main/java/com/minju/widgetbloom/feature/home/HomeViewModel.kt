@@ -1,10 +1,10 @@
 package com.minju.widgetbloom.feature.home
 
 import androidx.lifecycle.ViewModel
-import com.minju.widgetbloom.core.domain.ApplyWallpaperUseCase
-import com.minju.widgetbloom.core.domain.GenerateImageUseCase
-import com.minju.widgetbloom.core.domain.ImageGenerationError
-import com.minju.widgetbloom.core.domain.ImageGenerationException
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
+import com.minju.widgetbloom.core.domain.usecase.ApplyWallpaperUseCase
+import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import org.orbitmvi.orbit.ContainerHost

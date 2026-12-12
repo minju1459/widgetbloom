@@ -1,9 +1,4 @@
-package com.minju.widgetbloom.core.domain
-
-interface ImageGeneratorRepository {
-    /** 한 줄 → 9:16 PNG 바이트. 실패하면 [ImageGenerationException]. */
-    suspend fun generate(prompt: String): ByteArray
-}
+package com.minju.widgetbloom.core.domain.entity
 
 /** 화면에 각각 다른 안내 문구를 보여주기 위한 실패 종류. */
 enum class ImageGenerationError {

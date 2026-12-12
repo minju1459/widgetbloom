@@ -1,5 +1,8 @@
-package com.minju.widgetbloom.core.domain
+package com.minju.widgetbloom.core.domain.usecase
 
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
+import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 

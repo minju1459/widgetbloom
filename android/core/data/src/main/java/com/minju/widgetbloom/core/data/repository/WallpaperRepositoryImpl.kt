@@ -1,4 +1,4 @@
-package com.minju.widgetbloom.core.data
+package com.minju.widgetbloom.core.data.repository
 
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
@@ -13,8 +13,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.minju.widgetbloom.core.domain.WallpaperRepository
-import com.minju.widgetbloom.core.domain.model.Wallpaper
+import com.minju.widgetbloom.core.domain.entity.Wallpaper
+import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
 import java.io.File

@@ -1,12 +1,12 @@
 package com.minju.widgetbloom.feature.home
 
-import com.minju.widgetbloom.core.domain.ApplyWallpaperUseCase
-import com.minju.widgetbloom.core.domain.GenerateImageUseCase
-import com.minju.widgetbloom.core.domain.ImageGenerationError
-import com.minju.widgetbloom.core.domain.ImageGenerationException
-import com.minju.widgetbloom.core.domain.ImageGeneratorRepository
-import com.minju.widgetbloom.core.domain.WallpaperRepository
-import com.minju.widgetbloom.core.domain.model.Wallpaper
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
+import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
+import com.minju.widgetbloom.core.domain.entity.Wallpaper
+import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
+import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
+import com.minju.widgetbloom.core.domain.usecase.ApplyWallpaperUseCase
+import com.minju.widgetbloom.core.domain.usecase.GenerateImageUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

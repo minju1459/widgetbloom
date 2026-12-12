@@ -31,7 +31,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.minju.widgetbloom.core.domain.WallpaperRepository
+import com.minju.widgetbloom.core.domain.repository.WallpaperRepository
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
