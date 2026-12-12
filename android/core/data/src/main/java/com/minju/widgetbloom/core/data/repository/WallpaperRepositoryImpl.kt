@@ -8,6 +8,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
+/** 로컬 DataSource 호출을 Result로 감싼다. */
 @Singleton
 internal class WallpaperRepositoryImpl
 @Inject

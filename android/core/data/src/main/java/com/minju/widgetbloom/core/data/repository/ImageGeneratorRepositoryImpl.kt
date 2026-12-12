@@ -3,6 +3,7 @@ package com.minju.widgetbloom.core.data.repository
 import com.minju.widgetbloom.core.data.datasource.DeviceDataSource
 import com.minju.widgetbloom.core.data.datasource.WallpaperGeneratorDataSource
 import com.minju.widgetbloom.core.data.util.extension.isPng
+import com.minju.widgetbloom.core.data.util.extension.toImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationError
 import com.minju.widgetbloom.core.domain.entity.ImageGenerationException
 import com.minju.widgetbloom.core.domain.repository.ImageGeneratorRepository
@@ -13,6 +14,7 @@ import java.io.InterruptedIOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** 서버 응답을 PNG 바이트나 [ImageGenerationException]으로 바꿔 Result에 담는다. */
 @Singleton
 internal class ImageGeneratorRepositoryImpl
 @Inject
@@ -40,7 +42,7 @@ constructor(
         }
         if (!response.isSuccessful) {
             response.errorBody()?.close()
-            throw ImageGenerationException(errorFor(response.code()))
+            throw ImageGenerationException(response.code().toImageGenerationError())
         }
         val bytes = try {
             response.body()?.use { it.bytes() }
@@ -56,14 +58,5 @@ constructor(
             throw ImageGenerationException(ImageGenerationError.Server)
         }
         return bytes
-    }
-
-    private companion object {
-        fun errorFor(code: Int): ImageGenerationError = when (code) {
-            400 -> ImageGenerationError.InvalidPrompt
-            429 -> ImageGenerationError.DailyLimit
-            408, 504 -> ImageGenerationError.Timeout
-            else -> ImageGenerationError.Server
-        }
     }
 }

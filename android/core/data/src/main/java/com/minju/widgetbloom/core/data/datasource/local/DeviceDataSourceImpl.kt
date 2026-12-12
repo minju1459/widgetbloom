@@ -9,6 +9,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
+/** DataStore에 기기 ID(UUID)를 한 번 만들어 두고 계속 쓴다. */
 internal class DeviceDataSourceImpl
 @Inject
 constructor(

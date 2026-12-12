@@ -5,6 +5,7 @@ import com.minju.widgetbloom.core.network.model.request.RequestGenerateWallpaper
 import com.minju.widgetbloom.core.network.service.WallpaperService
 import javax.inject.Inject
 
+/** 서버 배경화면 생성 API를 부른다. */
 internal class WallpaperGeneratorDataSourceImpl
 @Inject
 constructor(
